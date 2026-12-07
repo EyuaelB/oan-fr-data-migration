@@ -346,9 +346,18 @@ _EVERY_REGISTER = {
     "geo_code_hierarchy_json": (DERIVED, "built from the P-code with the pack's levels and values"),
 }
 
-# Columns farmer-registry added on 2 Dec 2026 (PR 374): a registry from before has not got them. The
-# migration writes them where the registry has them, and reports the value as dropped where it has not.
-NEWER = {("Farmer", "other_woreda"), ("Farmer", "other_kebele"), ("Farmer", "other_language")}
+# Columns farmer-registry added late in 2026: a registry from before has not got them (e.g. 1.0.0-develop.213,
+# on the test server in December). The migration writes them where the registry has them, and reports a value
+# as dropped where it has not (transform.Transformer.checked).
+#  - the typed woreda, kebele and language (PR 374, 2 Dec)
+#  - the names in Amharic and in the person's own language in their own columns, and the farmer's language
+#    (issue 35): a member's own-language names came with them
+NEWER = {("Farmer", "other_woreda"), ("Farmer", "other_kebele"), ("Farmer", "other_language"),
+         ("Farmer", "first_name_amharic"), ("Farmer", "father_name_amharic"), ("Farmer", "grandfather_name_amharic"),
+         ("Farmer", "mother_tongue"),
+         ("HouseholdMember", "first_name_amharic"), ("HouseholdMember", "father_name_amharic"),
+         ("HouseholdMember", "grandfather_name_amharic"), ("HouseholdMember", "first_name_local"),
+         ("HouseholdMember", "middle_name_local"), ("HouseholdMember", "last_name_local")}
 
 TARGET = {
     ("Farmer", "functional_record_id"): (AFTER, "farmer profile's farmer_id as it is (spaces around it left out) when there is one; else empty: "

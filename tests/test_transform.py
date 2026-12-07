@@ -640,3 +640,26 @@ def test_location_master_data_does_not_have_falls_back_a_level(models, pack_root
     assert geo.pcode("kebele", code) is None
     woreda_code = next(k.split("-ET")[1] for k, v in full.id_map.items() if k.startswith("woreda-") and v == parent)
     assert geo.lowest({"kebele": code, "woreda": woreda_code}) == (parent, "woreda")
+
+
+def test_a_registry_without_the_newer_columns_gets_the_rest(models, pack_root, monkeypatch):
+    """A registry from before the names in four columns (fieldmap.NEWER): the record is written without
+    them, and each value left out is reported by its column, never its value."""
+    from farmer_profile import fieldmap as F
+    from farmer_profile.codes import PackCodes
+    from farmer_profile.geo import Geo
+    from farmer_profile.transform import Transformer
+    monkeypatch.setattr(Transformer, "has_column", staticmethod(lambda register, column: (register, column) not in F.NEWER))
+    t = Transformer(PackCodes(pack_root), Geo(pack_root))
+    memberships = [{"id": 11, "household_id": 9, "farmer_id": 1, "kinds": "Head"},
+                   {"id": 12, "household_id": 9, "farmer_id": 2, "kinds": "Son"}]
+    out = t(data([farmer(1, first_name_amh="አበበ", language="Amharic"), farmer(2, is_farmer="no", first_name_other="Caalaa")],
+                 households=[{"id": 9, "name": "hh"}], memberships=memberships))
+    newer = {(r, c) for r, c in F.NEWER}
+    for register, rows in (("Farmer", out.farmers), ("HouseholdMember", out.members)):
+        for row in rows:
+            assert not [c for c in row if (register, c) in newer], register
+    dropped = sorted((i.entity, i.odoo_id, i.field, i.value) for i in out.issues if i.reason.startswith("this registry has no"))
+    assert dropped == [("farmer", 1, "first_name_amharic", None), ("farmer", 1, "mother_tongue", None),
+                       ("household_member", 11, "first_name_amharic", None),
+                       ("household_member", 12, "first_name_local", None)]

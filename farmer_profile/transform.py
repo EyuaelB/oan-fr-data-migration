@@ -384,7 +384,13 @@ class Transformer:
         return out
 
     def checked(self, register, entity, odoo_id, row) -> dict:
-        """Leave out every coded value Master Data does not have (a list keeps the values it has)."""
+        """Leave out every column this registry has not got yet (fieldmap.NEWER), reported when it held a
+        value, and every coded value Master Data does not have (a list keeps the values it has)."""
+        from .fieldmap import NEWER
+        for reg, column in sorted(NEWER):
+            if reg == register and column in row and not self.has_column(register, column):
+                if row.pop(column) not in (None, "", []):  # the report names the column, never the value
+                    self.issue("dropped", entity, odoo_id, column, None, f"this registry has no {column} column yet")
         if self.master is None:
             return row
         for column, value in row.items():
