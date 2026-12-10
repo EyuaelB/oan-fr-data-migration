@@ -373,7 +373,7 @@ def structure_checks(one, models, checks, mine):
                 f"(SELECT 1 FROM {t(parent)} p WHERE p.internal_record_id = c.link_internal_record_id)")
         # a draft farmer's rows are in the farmer intake form: their parent is in the same form (another
         # submission's, for a household of drafts only: the head's) or already in the register
-        n += one(f"SELECT count(*) FROM {ti(child)} c WHERE {mine('c')} AND NOT EXISTS "
+        n += one(f"SELECT count(*) FROM {ti(child)} c WHERE {mine('c')}{optional} AND NOT EXISTS "
                  f"(SELECT 1 FROM {ti(parent)} p WHERE p.internal_record_id = c.link_internal_record_id) AND NOT EXISTS "
                  f"(SELECT 1 FROM {t(parent)} p WHERE p.internal_record_id = c.link_internal_record_id)")
         checks.add("Registry", f"every {child} links to a {parent}", 0, n)
