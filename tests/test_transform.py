@@ -774,8 +774,8 @@ def test_the_head_is_the_head_membership_else_the_farmer_marked_head(transformer
     # no Head membership: the farmer marked household head
     for m in memberships["memberships"]:
         m["kinds"] = "Son"
-    out = transformer(data([farmer(1, state="draft"), farmer(2, state="draft", hh_is_household_head="yes")],
-                           **memberships))
+    out = transformer(data([farmer(1, state="draft", hh_is_household_head="no"),
+                            farmer(2, state="draft", hh_is_household_head="yes")], **memberships))
     assert {h["submission_id"] for h in out.intake["Household"]} == {submission_id(2)}
 
 
@@ -785,7 +785,8 @@ def test_a_household_of_drafts_with_no_clear_draft_head_is_held_back(transformer
     for m in memberships["memberships"]:
         m["kinds"] = "Son"  # nobody is the head, and nobody is marked
     with pytest.raises(HouseholdHeld, match="does not say which is its head"):
-        transformer(data([farmer(1, state="draft"), farmer(2, state="draft")], **memberships))
+        transformer(data([farmer(1, state="draft", hh_is_household_head="no"),
+                          farmer(2, state="draft", hh_is_household_head="no")], **memberships))
     # two marked
     with pytest.raises(HouseholdHeld, match="does not say which is its head"):
         transformer(data([farmer(1, state="draft", hh_is_household_head="yes"),

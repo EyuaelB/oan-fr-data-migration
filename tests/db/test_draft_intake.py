@@ -263,11 +263,11 @@ def test_a_dry_run_says_where_the_farmers_and_households_go(world):
     lines = out[out.index("Where the farmers and households go"):].splitlines()
     block = "\n".join(lines[:12])
     for number, text in (
-            (2, "farmers in the register"), (4, "draft farmers: a submission each"), (2, "households in the register"),
+            (2, "farmers in the register"), (4, "draft and rejected farmers: a submission each"), (2, "households in the register"),
             (1, "households inside the submission of the draft who is their only farmer"),
             (1, "households of drafts only, inside the submission of their head"),
             (1, "drafts that are not their household's head"),
             (1, "households with a draft that stay in the register"),
-            (2, "people in no household in farmer profile"), (1, "households HELD BACK")):
+            (2, "farmers in no household in farmer profile, marked household head"), (1, "households HELD BACK")):
         assert any(re.search(rf"INFO\s+{number}\s+", line) and text in line for line in block.splitlines()), \
             (number, text, block)
